@@ -1,5 +1,5 @@
 /* خاکی من: لەسەر شاشەی مۆبایل یەکسەر لە هەڵگیراوەوە دەکرێتەوە، وەشانی نوێ لە پشتەوە دادەبەزێت */
-const C='khakimin-5',CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='khakimin-7',CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
 /* تەنها هەڵگیراوی خۆی دەسڕێتەوە، نەک هی یاری و ماڵپەڕەکانی تر */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&/^(khaki-\d+|khakimin-\d+)$/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
