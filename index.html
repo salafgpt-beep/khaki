@@ -149,6 +149,7 @@ function noise3(x,y,z,s){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z
   const h=(i,j,k)=>hash(xi+i+(yi+j)*57,zi+k-(yi+j)*131,s);const L=(p,q,t)=>p+(q-p)*t;
   return L(L(L(h(0,0,0),h(1,0,0),a),L(h(0,1,0),h(1,1,0),a),b),L(L(h(0,0,1),h(1,0,1),a),L(h(0,1,1),h(1,1,1),a),b),c)}
 function isCave(x,y,z,h){
+  if(dim===1&&shCave(x,y,z))return true;
   if(y<3||y>h)return false;
   if(dim===0&&y>h-12&&(Math.hypot(x-96,z-96)<46||(x>40&&x<68&&z>44&&z<128)||(x>130&&x<180&&z>56&&z<88)))return false;
   const mouth=h>SEA+3&&noise(x/21,z/21,33)>.72;
@@ -181,8 +182,15 @@ function terrain(x,z){
   if(H>60){const o=Math.max(-130-x,x-430,-200-z,z-330);if(o>8){const m=ramp(.5,.74,noise(x/190,z/190,131))*ramp(8,95,o);if(m>0){const r=1-Math.abs(fbm(x/88,z/88,132)*2-1);h+=m*(Math.pow(r,2.4)*66+fbm(x/19,z/19,133)*7-3)*(1-lk)*(1-rf)}}}
   return{h:Math.max(6,Math.min(H>60?H-10:44,Math.round(h))),b};
 }
+const gvX=z=>96+Math.sin(z/47)*26+Math.sin(z/19+2)*7;
+/* ئەشکەوتی گەورەی شانەدەر لە دیواری دۆڵەکە */
+const shCave=(x,y,z)=>{const k=Math.round((z-120)/170),cz=120+k*170,X=gvX(cz)+27,a=(x-X)/17,b=(y-SEA-4)/(13-Math.max(0,x-X)*.35),c=(z-cz)/13;return y>SEA+2&&a*a+b*b+c*c<1};
 function dimTerrain(x,z){
-  if(dim===1){const r=1-Math.abs(fbm(x/30,z/30,401)*2-1);return{h:Math.round(12+r*r*18+fbm(x/9,z/9,402)*5),b:'fire'}}
+  if(dim===1){/* شانەدەر: دۆڵێکی قووڵ، زێیەک لە ناوەڕاستی و دیواری بەرزی گەچین */
+    const u=Math.abs(x-gvX(z)),top=Math.min(H-14,H>60?52:38),w=ramp(0,1,(u-13-fbm(x/11,z/11,431)*6)/9),p=top-6+(fbm(x/28,z/28,432)-.5)*22,q=Math.floor(w*4)/4*.75+w*.25;
+    let h=SEA+2+(u>8?fbm(x/9,z/9,433)*1.6:0);if(u<4.5)h=SEA-3+u*.5;h=h*(1-q)+p*q;return{h:Math.max(6,Math.min(H-10,Math.round(h))),b:'forest'}}
+  if(dim===4){/* هەڵگورد: لووتکەی بەفراوی و زەریاچەی بەستوو */
+    const r=1-Math.abs(fbm(x/78,z/78,441)*2-1),h=SEA-2+Math.pow(r,2.1)*(H-SEA-16)+(fbm(x/15,z/15,442)-.5)*7;return{h:Math.max(6,Math.min(H-10,Math.round(h))),b:'snow'}}
   if(dim===2){const n=fbm(x/26,z/26,411);return{h:n>.56?Math.round(28+noise(x/40,z/40,412)*10):6,b:n>.56?'sky':'sea',th:Math.round((n-.56)*60)+1}}
   return{h:Math.round(20+(fbm(x/34,z/34,421)-.5)*14),b:'color'};
 }
@@ -245,7 +253,7 @@ function genFar(cx,cz){
     if(b==='sea'){a[at+256]=4;for(let y=2;y<=6;y++)a[at+y*256]=6;continue}
     for(let y=1;y<=h;y++){
       let id=y>h-4?(b==='desert'&&h<48?(y>h-2?4:22):b==='fire'?70:b==='color'?(y>h-2?2:72):H>60&&h>44?3:2):b==='fire'?(hash(x+y,z-y,403)<.04?69:70):b==='color'&&y>8?72:oreAt(x,y,z);
-      if(y===h)id=H>60&&h>44&&b!=='color'?(h>64+hash(x,z,134)*9||b==='snow'&&h>52+hash(x,z,134)*8?5:hash(x,z,4)<ramp(68,46,h)*.5?1:hash(x,z,135)<.12?22:3):b==='desert'?4:b==='fire'?(hash(x,z,404)<.02?69:70):b==='color'?71:h<=SEA?4:(b==='snow'||h>37)?5:(h>32&&hash(x,z,4)<.55)?3:1;
+      if(y===h)id=H>60&&h>44&&b!=='color'?(h>64+hash(x,z,134)*9||b==='snow'&&h>(dim===4?38:52)+hash(x,z,134)*8?5:hash(x,z,4)<ramp(68,46,h)*.5?1:hash(x,z,135)<.12?22:3):b==='desert'?4:b==='fire'?(hash(x,z,404)<.02?69:70):b==='color'?71:h<=SEA?4:(b==='snow'||h>37)?5:(h>32&&hash(x,z,4)<.55)?3:1;
       if(isCave(x,y,z,h))id=y<=8?6:0;
       a[at+y*256]=id;
     }
@@ -1589,9 +1597,8 @@ function jobTick(dt){
 }
 function spawnWorkers(){const j=G.job;if(!j)return;for(let i=0;i<3;i++){const e=spawn('worker',P.x+i-1,P.z+2.5);e.temp=false}}
 /* دەرگای جیهان */
-const DIMS=['گوندەکەت','دۆڵی ئاگر','دوورگە هەڵواسراوەکان','دەشتی ڕەنگاوڕەنگ'];
+const DIMS=['گوندەکەت','شانەدەر','دوورگە هەڵواسراوەکان','دەشتی ڕەنگاوڕەنگ','هەڵگورد'];
 function openPortal(){
-  if(G.mode==='surv'&&G.q<30&&dim===0){toast('دەرگاکە داخراوە؛ دوای قۆناغی ٣٠ دەکرێتەوە.',3000);return}
   const box=panel('دەرگای جیهان','<p class="hint">بۆ کوێ دەچیت؟</p>');
   DIMS.forEach((n,i)=>{if(i!==dim)row(box,n,'','بڕۆ',()=>{closePanel();switchDim(i);progress('portal',1)})});
 }
@@ -1603,7 +1610,7 @@ function switchDim(d,pos){
   for(const[k,a]of far)if(Math.floor(k/4294967296)===d){const v=k%4294967296,cx=Math.floor(v/65536)-32768,cz=v%65536-32768;for(let i=0;i<a.length;i++)if(LIGHT[a[i]])addLight(cx*16+(i&15),i>>8,cz*16+((i>>4)&15))}
   if(pos){[P.x,P.y,P.z]=pos}
   else if(d===0){[P.x,P.y,P.z]=G.home||[96.5,22,104.5]}
-  else{let x=96,z=96;for(let r=0;r<200&&(terrain(x,z).h<=SEA+1);r++){x+=3;z+=1}P.x=x+.5;P.z=z+.5;P.y=surfaceY(P.x,P.z);
+  else{let x=96,z=96;if(d===1)x=Math.round(gvX(96))+5;const fl=(x,z)=>{const h=terrain(x,z).h;if(h<=SEA+1||d===4&&h>SEA+16)return false;if(d===4)for(let a=-1;a<6;a++)for(const c of[-1,0,1])if(Math.abs(terrain(x+a,z+c).h-h)>1)return false;return true};for(let r=0;r<400&&!fl(x,z);r++){x+=3;z+=r%2?4:-3}P.x=x+.5;P.z=z+.5;P.y=surfaceY(P.x,P.z);
     let has68=false;const gy=Math.floor(P.y);for(let k=1;k<H-1;k++)if(get(x+3,k,z)===68)has68=true;
     if(!has68){for(let a=2;a<=4;a++){setBlock(x+a,gy-1,z,43);setBlock(x+a,gy+2,z,43)}for(const a of[2,4])for(let k=0;k<2;k++)setBlock(x+a,gy+k,z,43);setBlock(x+3,gy,z,68);setBlock(x+3,gy+1,z,68)}}
   P.vy=0;if(d===0&&!ents.some(e=>e.kind==='elder'))populate();
@@ -1955,7 +1962,7 @@ function spawnTick(dt){
     if(t.h<=SEA){const k=Math.random()<.5?'duck':Math.random()<.5?'frog':'turtle';if(dim===0)for(let i=0;i<2;i++)spawnAt(k,q.x+i,SEA+1,q.z,{temp:true})}
     else{const list=WILD[t.b]||[],k=list[Math.random()*list.length|0];if(k){const n=KINDS[k].hostile?1:1+(Math.random()*3|0);for(let i=0;i<n;i++){const e=spawn(k,q.x+i*1.3,q.z+(i%2));e.temp=true}}}}
   if(G.mode!=='surv'||G.spawnT>0||G.q<2)return;G.spawnT=DIFF[G.diff].spawn;
-  const max=DIFF[G.diff].max;if(ents.filter(e=>e.hostile&&e.temp).length>=max||!(night||under||dim===1))return;
+  const max=DIFF[G.diff].max;if(ents.filter(e=>e.hostile&&e.temp).length>=max||!(night||under))return;
   if(under){for(let i=0;i<30;i++){const x=Math.floor(P.x+(Math.random()-.5)*24),z=Math.floor(P.z+(Math.random()-.5)*24),y=Math.floor(P.y)+(Math.random()*5|0)-2;
       if(Math.hypot(x-P.x,z-P.z)>7&&!get(x,y,z)&&!get(x,y+1,z)&&solid(get(x,y-1,z))){spawnAt(Math.random()<.55?'bandit':'wolf',x+.5,y,z+.5,{temp:true});toast('دەنگێک لە تاریکی دێت…');break}}return}
   const q=ring(20,30);if(Math.hypot(q.x-VC.x,q.z-VC.z)<44||surfaceY(q.x,q.z)<=SEA)return;
@@ -2087,7 +2094,7 @@ function drawMoon(){const g=moonC.getContext('2d'),ph=(G.day%8)/8;g.clearRect(0,
 const biomeP=()=>terrain(Math.floor(P.x),Math.floor(P.z)).b;
 let curB='plain',biT=0,flash=0;
 const rainy=()=>(G.wkind==='rain'||G.wkind==='storm')&&curB!=='desert'&&dim===0;
-const snowing=()=>dim===0&&curB!=='desert'&&(curB==='snow'||(seasonNow()===3&&G.wet));
+const snowing=()=>dim===4||dim===0&&curB!=='desert'&&(curB==='snow'||(seasonNow()===3&&G.wet));
 function weatherPick(){const s=seasonNow();if(curB==='desert')G.wkind='dust';else G.wkind=['rain','rain','storm','fog'][Math.random()*4|0];if(s===1&&Math.random()<.6)G.wkind='fog';
   toast(G.wkind==='dust'?'گەردەلوولی خۆڵ هەڵیکرد':s===3?'بەفر دەستی پێکرد':G.wkind==='fog'?'تەم داهات':G.wkind==='storm'?'هەورەگرمە و باران':'باران دەستی پێکرد')}
 let fogK=0,dustK=0;
@@ -2101,7 +2108,7 @@ environment=function(dt){
   if(dustK>.01){tmpC.set(0xc99a55).multiplyScalar(U.day.value.r);U.fogC.value.lerp(tmpC,dustK);U.skyC.value.lerp(tmpC,dustK*.8)}
   if(G.wet&&G.wkind==='storm'&&rainy()){if(Math.random()<dt*.09){flash=.25;burst(120,1.4,.7,'lowpass',.5+Math.random());burst(400,.3,.4,'lowpass',.4)}}
   if(flash>0){flash-=dt;const k=flash>.12?.7:.3;U.day.value.addScalar(k);U.skyC.value.addScalar(k*.5)}
-  if(dim){const C=[[0x3a0d0a,0x8a3418],[0x2a5a9a,0xbfe4ff],[0x6a3a8a,0xf0b8d8]][dim-1];U.skyC.value.set(C[0]);U.fogC.value.set(C[1]);U.day.value.setRGB(.9,.82,.82);if(dim===1)U.day.value.setRGB(.95,.66,.56)}
+  if(dim){const C=[[0x3f7fc0,0xe6d9b8],[0x2a5a9a,0xbfe4ff],[0x6a3a8a,0xf0b8d8],[0x3b6ea8,0xdfeaf4]][dim-1];U.skyC.value.set(C[0]);U.fogC.value.set(C[1]);U.day.value.setRGB(.9,.82,.82);if(dim===1)U.day.value.setRGB(1,.94,.8);if(dim===4)U.day.value.setRGB(.9,.95,1.02)}
   const d=Math.max(0,Math.min(1,(U.day.value.b-.42)/.6)),night=1-d;
   milky.position.copy(camera.position);milky.material.opacity=night*(1-G.rain)*(1-fogK)*.8;milky.visible=night>.1&&!dim;
   comet.visible=G.day%5===3&&night>.6&&!dim;comet.position.copy(camera.position).add(v3.set(-90+((G.time*4000)%180),170,-250));
@@ -2112,7 +2119,7 @@ function speedNow(wet){if(P.fly)return 10;let s=wet?(G.bar[G.sel]==='raft'?7.5:2
 let thT=0,coT=0;
 function survive(dt){
   if(G.mode!=='surv')return;
-  thT+=dt*(curB==='desert'||dim===1?1.8:1)*DIFF[G.diff].hunger;if(thT>30){thT=0;if(P.water>0)P.water--;else if(P.hp>3)damage(1);if(P.water===6)toast('تینووتە، ئاو بخۆوە (بە دەستی بەتاڵ کرتە لە ئاو بکە)',3500)}
+  thT+=dt*(curB==='desert'?1.8:1)*DIFF[G.diff].hunger;if(thT>30){thT=0;if(P.water>0)P.water--;else if(P.hp>3)damage(1);if(P.water===6)toast('تینووتە، ئاو بخۆوە (بە دەستی بەتاڵ کرتە لە ئاو بکە)',3500)}
   const x=Math.floor(P.x),z=Math.floor(P.z),cold=dim===0&&curB!=='desert'&&(curB==='snow'||seasonNow()===3)&&!G.warm&&roofAt(x,z)<P.y+2&&![...lights.values()].some(t=>Math.hypot(t[0]-P.x,t[2]-P.z)<5);
   if(cold){coT+=dt;if(coT>(G.diff==='hard'?9:15)){coT=0;if(P.hp>4){damage(1);toast('سەرماتە! جلی گەرم لەبەر بکە یان نزیکی چرا ببەرەوە.',3500)}}}else coT=0;
   if(G.ill){G.illT=(G.illT||0)+dt;if(G.illT>18){G.illT=0;if(P.hp>5)damage(1)}}
@@ -2912,7 +2919,7 @@ use=function(){
   }
   if(k==='cart'){toast('کرتە لە هێڵی ئاسن بکە');return}
   if(k==='bucket'){const w=waterCell();if(w){setBlock(w.x,w.y,w.z,0);take(k,1);add('wbucket',1);SND.mat('water',.4)}else toast('بەرامبەر ئاو بیگرە');return}
-  if(k==='wbucket'){if(!b)return;const{px,py,pz}=b;if(py<1||get(px,py,pz))return;if(dim===1){toast('لە دۆڵی ئاگر ئاو دەبێتە هەڵم');puff(px+.5,py+.5,pz+.5,'#dddddd',20)}else{setBlock(px,py,pz,6);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=B[get(px+a,py,pz+c)];if(o&&o.powder)setBlock(px+a,py,pz+c,o.powder)}}take(k,1);add('bucket',1);SND.mat('water',.4);return}
+  if(k==='wbucket'){if(!b)return;const{px,py,pz}=b;if(py<1||get(px,py,pz))return;{setBlock(px,py,pz,6);for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=B[get(px+a,py,pz+c)];if(o&&o.powder)setBlock(px+a,py,pz+c,o.powder)}}take(k,1);add('bucket',1);SND.mat('water',.4);return}
   if(k==='gust'){take(k,1);boost();return}
   if(k==='clock'){const h=Math.floor(G.time*24),m=Math.floor((G.time*24-h)*60);toast('کاتژمێر '+kd(h)+':'+kd(String(m).padStart(2,'0')),2500);return}
   if(it&&it.slot){equip(k);toast((G.wear[it.slot]===k?'لەبەرت کرد: ':'داتکەند: ')+it.n);return}
@@ -3039,7 +3046,7 @@ Object.assign(SHOPS.smith.sell,{wing:160,lamphelm:45,gust:6,copper:6,scrap:60});
 const eLoot=lootFor;lootFor=function(x,y,z){const o=eLoot(x,y,z),r=i=>hash(x*11+i,z*5+y,600);if(r(1)<.5)o.lapis=2+(r(2)*5|0);if(r(3)<.25)o.emerald=1;if(r(4)<.3)o.book=1;if(r(5)<.07)o.wing=1;if(r(6)<.2){const u=Object.keys(UPS)[r(7)*Object.keys(UPS).length|0];o['w_'+u+'_'+Math.max(1,UPS[u][1]*r(8)*.8|0)]=1}if(r(10)<.3)o.feather=3;return o};
 function rockExtra(x,y,z){
   const r=hash(x+y*13,z-y*7,22),p=noise(x/7+y/3,z/7-y/3,23);
-  if(dim===1){if(r>.3&&r<.314)return K.qOre;if(y<14&&r>.4&&r<.404)return K.nOre;return 0}
+  if(dim===1){if(r>.3&&r<.314)return K.qOre;if(r>.4&&r<.404)return K.nOre}
   if(y<34&&r>.5&&r<.508)return K.cuOre;if(y<18&&r>.6&&r<.606)return K.lapOre;if(y<18&&r>.7&&r<.707)return K.redOre;if(y<28&&r>.8&&r<.8025)return K.emOre;
   if(y<7&&dim===0)return p>.75?K.tuff:K.deep;
   if(p>.8)return K.granite;if(p<.2)return K.diorite;if(p>.62&&p<.66)return K.andesite;if(y>14&&p>.4&&p<.425)return K.gravel;return 0;
@@ -6864,7 +6871,7 @@ const orM=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1
 const xyz=p=>'X '+kd(p[0])+'، Y '+kd(p[1])+'، Z '+kd(p[2]);
 function openFind(){const b=panel('کۆردینەیتی کانزاکان','<p class="hint">ئێستا تۆ لە: <b>'+xyz([P.x,P.y,P.z].map(Math.floor))+'</b><br>X ڕۆژهەڵات و ڕۆژئاوایە، Y بەرزییە، Z باکوور و باشوورە. نزیکترین دانەی هەر کانزایەک:</p>');
   for(const[n,ids]of FND()){const p=findOreIds(ids);if(!p){row(b,n,'لەم نزیکانە نییە، کەمێک دوورتر بڕۆ و دووبارە سەیر بکە');continue}const dy=Math.floor(P.y)-p[1],h=Math.round(Math.hypot(p[0]+.5-P.x,p[2]+.5-P.z));row(b,n,xyz(p)+'<br>'+(h<2?'ڕێک لێرە':'لای '+dirTo(p[0],p[2])+'، '+kd(h)+' هەنگاو')+(dy>0?'، '+kd(dy)+' بلۆک خوارتر':dy<0?'، '+kd(-dy)+' بلۆک سەرتر':''),'پیشانم بدە',()=>{orP={p,ids,n};G.way={x:p[0]+.5,z:p[2]+.5,n};closePanel();toast(n+': '+xyz(p)+'، چوارگۆشە شینەکە شوێنەکەی پیشان دەدات',4500)})}
-  if(!dim)row(b,'کریستاڵ','ئەشکەوتی هەڵگورد، '+xyz([60,24,-122]),'پیشانم بدە',()=>{G.way={x:60,z:-122,n:'ئەشکەوتی کریستاڵ'};closePanel()});if(dim!==1)row(b,'کوارتز و پۆڵای ڕەش','تەنها لە دۆڵی گڕ');if(orP)row(b,'لابردنی نیشانەکە',orP.n,'لای ببە',()=>{orP=null;G.way=null;openFind()})}
+  if(!dim)row(b,'کریستاڵ','ئەشکەوتی هەڵگورد، '+xyz([60,24,-122]),'پیشانم بدە',()=>{G.way={x:60,z:-122,n:'ئەشکەوتی کریستاڵ'};closePanel()});if(dim!==1)row(b,'کوارتز و پۆڵای ڕەش','تەنها لە شانەدەر');if(orP)row(b,'لابردنی نیشانەکە',orP.n,'لای ببە',()=>{orP=null;G.way=null;openFind()})}
 function findTick(){if(!orP||dim&&dim!==1){orM.visible=false;return}const p=orP.p;if(!orP.ids.includes(get(...p))){toast(orP.n+' دەرهێنرا!',1800);orP=null;G.way=null;orM.visible=false;return}orM.visible=true;orM.position.set(p[0]+.5,p[1]+.5,p[2]+.5);orM.material.opacity=.6+Math.sin(performance.now()/180)*.35;orM.updateMatrixWorld()}
 {const w0=switchDim;switchDim=function(){orP=null;return w0.apply(this,arguments)}}
 /* ----- ماینەری خەڵووز ----- */
@@ -9071,6 +9078,23 @@ document.head.insertAdjacentHTML('beforeend','<style>#dzBar{display:none;positio
 
 /* جیهانە کۆنەکان: ئەو بوونەوەرانەی لابران دەبنە ئاژەڵی کێوی */
 {const s0=spawn;spawn=function(k,x,z,h){return s0(KINDS[k]?k:'wolf',x,z,h)}}
+
+/* ========== دوو دەروازەی بەردین لە گوند: بڕۆ ناویان و دەگەیتە شوێنەکە ========== */
+FIELDS.push('gts','hm0');{const f=fresh_;fresh_=()=>({...f(),gts:null,hm0:null})}
+{const s0=switchDim;switchDim=function(d,p){if(dim===0&&d)G.hm0=[P.x,P.y,P.z];return s0(d,p)}}
+const GTD=[1,4];let gtA=false,gtB=0,gtS=[],gtN=0;
+const gtF=document.createElement('div');gtF.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:40';document.body.appendChild(gtF);
+function gtGo(d){if(gtB)return;gtB=1;gtF.style.opacity=1;SND.mat('stone',.4);setTimeout(()=>{switchDim(d);gtA=false;progress('portal',1);setTimeout(()=>{gtF.style.opacity=0;gtB=0},350)},380)}
+function gtMake(){if(G.gts||dim)return;const ok=(x,z)=>{let y=null;for(let a=0;a<7;a++)for(let c=0;c<5;c++){const q=surfaceY(x+a,z+c)-1;if(y===null)y=q;if(q!==y||get(x+a,y,z+c)!==1||nsIn(x+a+.5,y+1,z+c+.5))return 0;for(let k=1;k<7;k++){const i=get(x+a,y+k,z+c);if(i&&!B[i].cross)return 0}}return y},C=[];
+ for(let x=60;x<124;x++)for(let z=84;z<150;z++){const s=Math.hypot(x+3-86,z+2-108);if(s>9)C.push([s,x,z])}C.sort((a,b)=>a[0]-b[0]);const L=[];for(const[,x,z]of C){if(L.length===2)break;if(L.some(g=>Math.abs(g.x-x-1)<9&&Math.abs(g.z-z-2)<7))continue;const y=ok(x,z);if(y)L.push({x:x+1,y:y+1,z:z+2,d:GTD[L.length]})}
+ if(L.length<2)return;G.gts=L;for(const g of L){for(let a=0;a<5;a++)for(let k=0;k<5;k++){const e=a===0||a===4||k===4;if((a===0||a===4)&&k===4)continue;setBlock(g.x+a,g.y+k,g.z,e?K.quoin:68)}for(let a=-1;a<6;a++)for(const c of[-1,0,1])setBlock(g.x+a,g.y-1,g.z+c,K.rub);for(const a of[0,4])setBlock(g.x+a,g.y+4,g.z,13)}}
+const gtAt=()=>{const X=Math.floor(P.x),Y=Math.floor(P.y+.1),Z=Math.floor(P.z);for(let y=0;y<2;y++)for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)if(get(X+a,Y+y,Z+c)===68&&P.x>X+a-.42&&P.x<X+a+1.42&&P.z>Z+c-.42&&P.z<Z+c+1.42)return[X+a,Y+y,Z+c];return null};
+const gtOf=(x,y,z)=>dim?{d:0}:(G.gts||[]).find(g=>x>=g.x&&x<g.x+5&&y>=g.y&&y<g.y+5&&z===g.z);
+{const o0=openPortal;openPortal=function(){const t=target(),b=t&&!t.ent&&t.block,g=b&&b.id===68&&gtOf(b.x,b.y,b.z);if(g)gtGo(g.d);else o0()}}
+{let T=0;const e0=extTick;extTick=function(dt){e0(dt);if(!G.started||(T-=dt)>0)return;T=.1;
+ if(!dim&&!G.gts&&gtN++%50===0&&gtN<500)gtMake();if(!dim&&!gtS.length&&G.gts)for(const g of G.gts){const s=tag(g.d===1?'دۆڵ و ئەشکەوت':'چیای بەفراوی',DIMS[g.d]);s.position.set(g.x+2.5,g.y+5.7,g.z+.5);s.scale.set(3,1.12,1);scene.add(s);gtS.push(s)}for(const s of gtS)s.visible=!dim;
+ if(gtB||G.ride||G.cart||!G.run)return;const q=gtAt();if(!q){gtA=true;return}if(!gtA)return;const g=gtOf(...q);if(g)gtGo(g.d)}}
+{const s0=start;start=function(m,s){for(const o of gtS)scene.remove(o);gtS=[];gtA=false;gtB=0;gtF.style.opacity=0;s0(m,s);if(dim){G.hm0=s&&s.hm0||null;G.home=G.hm0||[96.5,22,104.5]}try{gtMake()}catch(e){console.warn(e)}if((dim===1||dim===4)&&ptStuck())P.y=surfaceY(P.x,P.z)}}
 
 /* ========== نوێژ: تەنها چوونەکە. هیچ دەنگ، نوێژ، وتار و تەڕاویحێک پیشان نادرێت. کات و جەماعەت چاوەڕێی تۆ دەکەن ========== */
 const nsKey=()=>dim||!G.started?'':prKey(),nsPend=()=>{const k=nsKey();return!!k&&JM.done!==k&&G.prayed!==k},nsMust=()=>G.mode!=='crea'&&nsPend();
