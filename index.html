@@ -9018,7 +9018,7 @@ let crA=0;const crOk=(x,y,z)=>blocked(x,y-.6,z,.29,.5);
  if(on&&g&&!jumpH&&!keys.Space&&!crOk(P.x,y,P.z)&&crOk(x,y,z)){const X=P.x,Z=P.z;if(crOk(X,y,z))P.z=z;else if(crOk(x,y,Z))P.x=x;else{P.x=x;P.z=z}P.y=y;P.vy=0;P.ground=true}
  if(on||crA>.02){crA+=((on?1:0)-crA)*Math.min(1,dt*10);const a=crA,m=(P.speed||0)>.3?Math.sin(walk)*.32:0;me.g.position.y-=.4*a;me.torso.rotation.x=.3*a;me.legs.forEach((l,i)=>{l.rotation.x=(-1.25+(i?-m:m))*a+l.rotation.x*(1-a);l.knee.rotation.x=2.1*a})}
  else if(crA){crA=0;me.torso.rotation.x=0;me.legs.forEach(l=>l.knee.rotation.x=0)}}}
-document.head.insertAdjacentHTML('beforeend','<style>body.fg #hud #cross{display:none}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>html body #hud #cross{width:20px;height:20px;border:0;border-radius:0;box-shadow:none;opacity:.95;pointer-events:none}html body #hud #cross::before,html body #hud #cross::after{display:block;content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:0;box-shadow:0 0 0 1px #0008}html body #hud #cross::before{width:2px;height:18px}html body #hud #cross::after{width:18px;height:2px;}</style>');
 
 /* ========== بەرواری کۆچی: ساڵ ٣٦٠ ڕۆژە، دوازدە مانگی ٣٠ ڕۆژی، و هەر وەرزێک ٩٠ ڕۆژ ========== */
 FIELDS.push('y360');{const f=fresh_;fresh_=()=>({...f(),y360:null})}
