@@ -1796,13 +1796,10 @@ NK('stork',{n:'لەقلەق',hp:10,sp:0,h:1.4,r:.3,fly:1,make:()=>{const m=bird(
 NK('pigeon',{n:'کۆتر',hp:3,sp:3,h:.4,r:.15,fly:1,make:()=>{const m=bird(0x8d96a8,0xb9c0cc,0xc0604a);m.g.scale.setScalar(.55);return m}});
 NK('frog',{n:'بۆق',hp:3,sp:1,h:.3,r:.18,hop:1,make:()=>Q({body:[.26,.16,.28],leg:.08,lw:.07,head:.2,col:0x4f9a3c,snout:0x9ccc5a,ear:.07})});
 NK('turtle',{n:'کیسەڵ',hp:14,sp:.35,h:.4,r:.25,make:()=>{const m=Q({body:[.46,.2,.56],leg:.12,lw:.12,head:.18,col:0x6a7a3a,ear:.02,tail:.1});box(m.g,.38,.14,.44,0x4a5a26,0,.38,0);return m}});
-NK('skeleton',{n:'ئێسکەپەیکەر',hp:14,sp:1.8,hostile:16,dmg:2,ranged:1,drop:['arrow','arrow','coal'],make:()=>{const m=skin(man(0xd9d6c8,0xc9c6b8,0x55524a,0xd9d6c8,0xc9c6b8)(),0xe8e5d8,0x101010);for(let i=0;i<3;i++)box(m.g,.6,.05,.32,0x45423a,0,.92+i*.15,0);return m}});
-NK('walker',{n:'مردووی گەڕۆک',hp:18,sp:1.3,hostile:14,dmg:3,drop:['herb','iron'],make:()=>skin(man(0x4a5a5c,0x3a3f4a,0x2a2a2a,0x3a4a30,0x3a4a30)(),0x6f9a68,0xff3a2a)});
-NK('thorn',{n:'دڕکە تۆپ',hp:10,sp:2.3,h:.9,r:.4,hostile:14,dmg:7,explode:1,drop:['coal','coal'],make:()=>orb(0x3a2140,0xb0409a)});
 NK('soldier',{n:'سەربازی داگیرکەر',hp:18,sp:1.9,hostile:18,dmg:3,drop:['iron','arrow'],make:()=>{const m=person({shirt:0x5a1f22,pants:0x24140f,belt:0x8a8f96,hat:0x8a8f96,hat2:0x6a6f76,mask:1});box(m.arms[1],.06,.06,.8,0xdfe3e6,0,-.68,.4);return m}});
 NK('chief',{n:'سەرۆکی ڕێگران',hp:90,sp:2.2,h:2.4,r:.4,hostile:18,dmg:4,boss:1,drop:['gold','gold','gold'],make:big(()=>person({shirt:0x1a1614,pants:0x151312,belt:0xc9962f,hat:0x8b1e1e,hat2:0x151515,mask:1}),1.28)});
 NK('commander',{n:'سەرکردەی داگیرکەران',hp:160,sp:2,h:2.6,r:.45,hostile:30,dmg:5,boss:1,drop:['gem','gem','gold','gold'],make:big(()=>{const m=person({shirt:0x3a0f14,pants:0x1a0c0a,belt:0xe8b64c,hat:0x9aa0a8,hat2:0xc4291f,beard:0x1a1410});box(m.arms[1],.1,.1,1.1,0xe8e8f0,0,-.68,.55);box(m.g,.66,.9,.06,0x8b1e1e,0,.95,-.2);return m},1.38)});
-NK('giant',{n:'دێوە دڕندە',hp:200,sp:2.1,h:3.2,r:1.1,hostile:16,dmg:6,boss:1,drop:['meat','meat','meat','hide','hide','gem','gold'],make:big(()=>Q({body:[.95,.85,1.4],leg:.55,lw:.3,head:.55,col:0x33262a,snout:0x6a2a2a,ear:.16,horn:0xd8cba8}),2.2)});
+NK('giant',{n:'ورچی گەورەی شاخ',hp:200,sp:2.1,h:3.2,r:1.1,hostile:16,dmg:6,boss:1,drop:['meat','meat','meat','hide','hide','gem','gold'],make:big(()=>KINDS.bear.make(),1.75)});
 NK('worker',{n:'کرێکار',sp:2.4,folk:1,make:()=>{const m=man(0x8a6a45,0x4a3b30,0x2f5d3a,0xd9a63c,0x8a6a45,0x2a1c12)();box(m.arms[1],.08,.7,.08,0x7a5530,0,-.9,.1);box(m.arms[1],.3,.26,.05,0x8f8d88,0,-1.3,.1);return m},say:'ئێستا تەختی دەکەین.'});
 NK('guard',{n:'پاسەوان',hp:40,sp:2.6,dmg:4,make:()=>{const m=man(0x2f4d63,0x24303c,0xc9962f,0x8a8f96,0x2f4d63,0x1e1a17)();box(m.arms[1],.06,.06,.8,0xdfe3e6,0,-.68,.4);return m},folk:1,say:'لە خزمەتداین. فەرمانمان پێ بدە لە «کارەکان».'});
 NK('chaichi',{n:'کاک حەمەی چایچی',folk:1,sp:0,make:man(0x5a3b6e,0x3f2a4a,0xe0d6bd,0xe8e4d8,0x222222,0x6a6a66),say:'فەرموو دانیشە، چاکەم تازە دەمی کێشاوە.'});
@@ -1946,7 +1943,7 @@ updateEnts=function(dt){
   arrowTick(dt);spawnTick(dt);raidTick(dt);
 };
 /* دروستبوونی زیندەوەر لە سروشتدا */
-const WILD={plain:['kaw','fox','horse','donkey','goat','sheep','cat'],forest:['bear','wolf','fox','leopard','kaw','wolf'],poppy:['sheep','goose','kaw','cow','horse'],desert:['camel','camel','fox'],snow:['wolf','leopard','goat'],fire:['walker','thorn','skeleton'],sky:['goat','goose','sheep'],sea:[],color:['cat','fox','goose','sheep','donkey']};
+const WILD={plain:['kaw','fox','horse','donkey','goat','sheep','cat'],forest:['bear','wolf','fox','leopard','kaw','wolf'],poppy:['sheep','goose','kaw','cow','horse'],desert:['camel','camel','fox'],snow:['wolf','leopard','goat'],fire:['wolf','bandit','leopard'],sky:['goat','goose','sheep'],sea:[],color:['cat','fox','goose','sheep','donkey']};
 const underground=()=>{const x=Math.floor(P.x),z=Math.floor(P.z);return roofAt(x,z)>P.y+4&&P.y<terrain(x,z).h-3};
 let spT=0;
 function ring(min,max){const a=Math.random()*6.283,r=min+Math.random()*(max-min);return{x:P.x+Math.cos(a)*r,z:P.z+Math.sin(a)*r}}
@@ -1960,9 +1957,9 @@ function spawnTick(dt){
   if(G.mode!=='surv'||G.spawnT>0||G.q<2)return;G.spawnT=DIFF[G.diff].spawn;
   const max=DIFF[G.diff].max;if(ents.filter(e=>e.hostile&&e.temp).length>=max||!(night||under||dim===1))return;
   if(under){for(let i=0;i<30;i++){const x=Math.floor(P.x+(Math.random()-.5)*24),z=Math.floor(P.z+(Math.random()-.5)*24),y=Math.floor(P.y)+(Math.random()*5|0)-2;
-      if(Math.hypot(x-P.x,z-P.z)>7&&!get(x,y,z)&&!get(x,y+1,z)&&solid(get(x,y-1,z))){spawnAt(Math.random()<.6?'skeleton':'thorn',x+.5,y,z+.5,{temp:true});toast('دەنگێک لە تاریکی دێت…');break}}return}
+      if(Math.hypot(x-P.x,z-P.z)>7&&!get(x,y,z)&&!get(x,y+1,z)&&solid(get(x,y-1,z))){spawnAt(Math.random()<.55?'bandit':'wolf',x+.5,y,z+.5,{temp:true});toast('دەنگێک لە تاریکی دێت…');break}}return}
   const q=ring(20,30);if(Math.hypot(q.x-VC.x,q.z-VC.z)<44||surfaceY(q.x,q.z)<=SEA)return;
-  const list=vd<60?['bandit']:['bandit','skeleton','walker','thorn','walker'],k=list[Math.random()*list.length|0];
+  const list=vd<60?['bandit']:['bandit','wolf','wolf','leopard','bandit'],k=list[Math.random()*list.length|0];
   spawnAt(k,q.x,surfaceY(q.x,q.z),q.z,{temp:true,nightOnly:dim===0});toast(KINDS[k].n+' لەم ناوەیە، ئاگاداربە!');
 }
 /* هێرشی گەورە */
@@ -2055,7 +2052,7 @@ const LETTERS=[
  'ڕێگران لە قەڵاکە جێگیر بوون. سەرۆکەکەیان شمشێرێکی کۆنی پاڵەوانی لایە کە دزیویەتی.',
  'ئەڵماسەکان لە قووڵترین ئەشکەوتن. بێ قازمەی ئاسن دەستت ناکەوێت.',
  'شارێکی کۆن لەژێر زەوی هەیە. دەرچەکەی ئاگرێکی لەسەرە.',
- 'دێوە دڕندە لە دارستانی ڕۆژئاوا دەژی. تەنها بە چەک و زرێی باش بچۆ.',
+ 'ورچی گەورەی شاخ لە دارستانی ڕۆژئاوا دەژی. تەنها بە چەک و زرێی باش بچۆ.',
  'لەشکرێک لە باکوورەوە چاوی لە خاکەکەمانە. دیوار بنێ و پاسەوان کۆبکەرەوە.',
  'دەرگایەک بە مەڕمەڕ و زێڕ دروست دەکرێت و دەتباتە شوێنی نەبینراو.',
  'کوڕم، خاک بە ماندووبوون ئاوەدان دەبێت؛ هەرگیز وازی لێ مەهێنە.'];
@@ -2137,7 +2134,7 @@ Qs('tame',1,'ئاژەڵێک ماڵی بکە (خواردنی پێ بدە)');Qs('r
 Qs('comp',1,'لە چایخانە هاوڕێیەک هەڵبژێرە');Qs('kill',3,'دوژمن یان دڕندە ببەزێنە');Qs('craft_bow',1,'تیر و کەوان دروست بکە (خوری پێویستە)');Qs('hire',1,'لە چایخانە پاسەوانێک بگرە');Qs('visit_castle',1,'بچۆ قەڵای کۆن (ڕۆژهەڵات)');
 Qs('open_chest',1,'سندووقێک بکەرەوە');Qs('kill_bandit',3,'شەوانە ٣ ڕێگر ببەزێنە');Qs('sleep',1,'لە جێخەوی خۆت بخەوە');Qs('craft_66',1,'تەڵەی سیخ دروست بکە');Qs('kill_chief',1,'سەرۆکی ڕێگران لە قەڵا ببەزێنە');
 Qs('craft_ipick',1,'بەردی ئاسن بتوێنەوە و قازمەی ئاسن دروست بکە');Qs('get_gold',3,'لە ئەشکەوت زێڕ دەربهێنە');Qs('get_gem',1,'ئەڵماس بدۆزەرەوە (زۆر قووڵ)');Qs('visit_ruin',1,'شوێنەواری کۆن بدۆزەرەوە');Qs('visit_city',1,'شاری ژێر زەوی بدۆزەرەوە');
-Qs('craft_isword',1,'شمشێری ئاسن دروست بکە');Qs('kill_skeleton',3,'ئێسکەپەیکەر ببەزێنە (تاریکایی)');Qs('open_chest',5,'سندووقی گەنجینە بکەرەوە');Qs('travel',2,'بگەرە بە بیابان و ناوچەی بەفر');Qs('kill_giant',1,'دێوە دڕندەی دارستان تێکبشکێنە');
+Qs('craft_isword',1,'شمشێری ئاسن دروست بکە');Qs('kill_leopard',1,'پڵنگێک ببەزێنە');Qs('open_chest',5,'سندووقی گەنجینە بکەرەوە');Qs('travel',2,'بگەرە بە بیابان و ناوچەی بەفر');Qs('kill_giant',1,'ورچی گەورەی دارستان ببەزێنە');
 Qs('craft_65',1,'ئاگری نیشانە دروست بکە');Qs('craft_shield',1,'قەڵغان دروست بکە');Qs('craft_iarmor',1,'زرێی ئاسن دروست بکە');Qs('raid',1,'گوندەکە لە هێرشی داگیرکەران بپارێزە');Qs('craft_68',1,'دەرگای جیهان دروست بکە (مەڕمەڕ و زێڕ)');
 Qs('portal',1,'لە دەرگاکەوە بچۆ جیهانێکی تر');Qs('daily',2,'دوو ئەرکی ڕۆژانە بۆ خەڵک جێبەجێ بکە');Qs('raid',1,'هێرشی دووەم بوەستێنە');Qs('kill_commander',1,'سەرکردەی داگیرکەران تێکبشکێنە');Qs('talk_elder',1,'بگەڕێرەوە لای مام ڕەسوڵ');
 progress=function(key,n){
@@ -2738,7 +2735,7 @@ function giveXP(n){
   G.xpPts+=n;while(G.xpPts>=needXP()){G.xpPts-=needXP();G.xpL++;SND.done()}G.xp=G.xpPts/needXP();
 }
 const UPS={
- sharp:['تیژی',5,'sword axe','زیانی زیاتر'],smite:['دژە ئێسک',5,'sword axe','بەهێزتر دژی ئێسکەپەیکەر'],knock:['پاڵنان',2,'sword','دوژمن دووردەخاتەوە'],loot:['دەسکەوتی ڕاو',3,'sword','کەرەستەی زیاتر'],sweep:['لێدانی فراوان',3,'sword','دەوروبەریش دەگرێتەوە'],
+ sharp:['تیژی',5,'sword axe','زیانی زیاتر'],smite:['دژە دڕندە',5,'sword axe','بەهێزتر دژی گورگ و ورچ و پڵنگ'],knock:['پاڵنان',2,'sword','دوژمن دووردەخاتەوە'],loot:['دەسکەوتی ڕاو',3,'sword','کەرەستەی زیاتر'],sweep:['لێدانی فراوان',3,'sword','دەوروبەریش دەگرێتەوە'],
  eff:['خێرایی کار',5,'pick axe shovel shears hoe','خێراتر دەشکێنێت'],silk:['دەستی نەرم',1,'pick axe shovel','بلۆکەکە وەک خۆی دەدات'],fort:['دەسکەوتی زیاتر',3,'pick','کانزای زیاتر'],
  unb:['پتەوی',3,'all','درەنگتر دەشکێت'],mend:['خۆ چاککردنەوە',1,'all','بە ئەزموون چاک دەبێتەوە'],
  prot:['پاراستن',4,'helm chest legs boots','زیان کەم دەکاتەوە'],feather:['دابەزینی سووک',4,'boots','کەوتن کەمتر زیانی هەیە'],swift:['خێرایی ڕۆیشتن',3,'boots legs','خێراتر دەڕۆیت'],depth:['خێرایی ناو ئاو',3,'boots','لە ئاودا خێراتر'],bright:['ڕووناکی بەهێز',2,'lamp','دوورتر ڕووناک دەکاتەوە'],
@@ -2793,14 +2790,14 @@ function boost(){if(G.glide){gv=Math.min(30,gv+12);puff(P.x,P.y+.8,P.z,'#dff4ff'
 /* ---------- لێدان و تیر ---------- */
 const eAttack=attack;attack=function(e){
   if(hitCd>0||e.k.folk)return;const k=G.bar[G.sel],it=IT[k]||{},u=upg(k);hitCd=it.cd||.45;handSwing=1;
-  let dmg=it.dmg||(it.axe?3:2);dmg+=(u.sharp||0)*1.4;if((e.kind==='skeleton'||e.kind==='walker')&&u.smite)dmg+=u.smite*3;if(G.fx.str>0)dmg+=3;
+  let dmg=it.dmg||(it.axe?3:2);dmg+=(u.sharp||0)*1.4;if(['wolf','bear','leopard','giant'].includes(e.kind)&&u.smite)dmg+=u.smite*3;if(G.fx.str>0)dmg+=3;
   if(u.knock){const d=lookDir(),nx=e.x+d.x*u.knock,nz=e.z+d.z*u.knock;if(!solid(get(Math.floor(nx),Math.floor(e.y+.5),Math.floor(nz)))){e.x=nx;e.z=nz}}
   if(u.sweep)for(const o of[...ents])if(o!==e&&o.hostile&&Math.hypot(o.x-e.x,o.z-e.z)<2.6)hurtEnt(o,dmg*.2*u.sweep,true);
   hurtEnt(e,dmg,true);if(u.loot&&!ents.includes(e))for(const d of e.k.drop||[])for(let i=0;i<u.loot;i++)if(Math.random()<.5)add(d,1);
   if(it.dur&&it.dmg)wear(k);
 };
 const eHurt=hurtEnt;hurtEnt=function(e,n,by){const was=ents.includes(e),host=e.hostile,boss=e.boss;eHurt(e,n,by);if(was&&by&&!ents.includes(e))giveXP(boss?40:host?5:2)};
-KINDS.skeleton.drop=[...(KINDS.skeleton.drop||[]),'bone','bone'];KINDS.chicken.drop=['meat','feather'];KINDS.duck.drop=['meat','feather'];KINDS.goose.drop=['meat','feather'];KINDS.kaw.drop=['meat','feather'];
+for(const k of['wolf','bear','leopard'])KINDS[k].drop=[...(KINDS[k].drop||[]),'bone','bone'];KINDS.chicken.drop=['meat','feather'];KINDS.duck.drop=['meat','feather'];KINDS.goose.drop=['meat','feather'];KINDS.kaw.drop=['meat','feather'];
 shoot=function(){
   if(hitCd>0)return;const k=G.bar[G.sel],it=IT[k]||{},u=upg(k),sv=G.mode==='surv';
   if(sv&&!has('arrow')){toast('تیرت نییە');hitCd=1;return}
@@ -8698,7 +8695,7 @@ let cbE=0;
    if(pw){e.wu=0;if(!e.boss){e.stg=Math.max(e.stg||0,.45);const x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1;move(e,x/l*1.1,.05,z/l*1.1,.3,Math.min(1.8,e.k.h*.9))}cbTxt('لێدانی بەهێز');sfN('lowpass',240,80,.9,.16,.7)}}
   h0(e,n,by);
   /* کە زۆر بریندار بوو، جارێک پاشەکشێ دەکات */
-  if(ents.includes(e)&&e.hostile&&!e.boss&&!e.rn&&e.kind!=='skeleton'&&e.kind!=='walker'&&!e.k.explode&&e.hp<e.k.hp*.28){e.rn=1;if(Math.random()<.6){e.flee=2.2;e.wu=0}}}}
+  if(ents.includes(e)&&e.hostile&&!e.boss&&!e.rn&&e.hp<e.k.hp*.28){e.rn=1;if(Math.random()<.6){e.flee=2.2;e.wu=0}}}}
 let cbA=null;
 /* دوگمەکان: تەنها کە دوژمن نزیکە */
 const cbB=document.createElement('div');cbB.id='cbB';cbB.innerHTML='<button id="cbD" type="button">لادان</button><button id="cbS" type="button">قەڵغان</button>';$('hud').appendChild(cbB);
@@ -9071,6 +9068,9 @@ function dzOpen(){if(dim){toast('دیزاینەر تەنها لە سەر زەو�
 {const s0=start;start=function(m,s){dzM=0;dzS=null;dzUI();return s0(m,s)}}
 {const m=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({depthTest:false,transparent:true}));m.visible=false;m.frustumCulled=false;m.renderOrder=9;scene.add(m);let T=0;const e0=extTick;extTick=function(dt){e0(dt);if(!dzM||!dzS){m.visible=false;return}if((T-=dt)>0)return;T=.1;const o=dzAim();m.visible=!!o;if(!o)return;const b=dzS.b,y0=dzS.gy+1;m.scale.set(b[0][1]-b[0][0]+1,b[1][1]-y0+1,b[2][1]-b[2][0]+1);m.position.set((b[0][0]+b[0][1]+1)/2+o[0],(y0+b[1][1]+1)/2+o[1],(b[2][0]+b[2][1]+1)/2+o[2]);m.material.color.set(dzOk(o)?0x7dff8a:0xff5040)}}
 document.head.insertAdjacentHTML('beforeend','<style>#dzBar{display:none;position:absolute;top:44px;left:50%;transform:translateX(-50%);gap:8px;z-index:5;pointer-events:auto}#dzBar button{min-height:44px;padding:0 16px;font:inherit;font-size:14px;color:#f6ecd6;background:#3a2716;border:0;box-shadow:0 0 0 2px #1d130b,inset 2px 2px 0 #ffe9c033}#dzBar button:first-child{background:#3f6b2c}</style>');
+
+/* جیهانە کۆنەکان: ئەو بوونەوەرانەی لابران دەبنە ئاژەڵی کێوی */
+{const s0=spawn;spawn=function(k,x,z,h){return s0(KINDS[k]?k:'wolf',x,z,h)}}
 
 /* ========== نوێژ: تەنها چوونەکە. هیچ دەنگ، نوێژ، وتار و تەڕاویحێک پیشان نادرێت. کات و جەماعەت چاوەڕێی تۆ دەکەن ========== */
 const nsKey=()=>dim||!G.started?'':prKey(),nsPend=()=>{const k=nsKey();return!!k&&JM.done!==k&&G.prayed!==k},nsMust=()=>G.mode!=='crea'&&nsPend();
