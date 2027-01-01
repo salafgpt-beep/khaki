@@ -1063,7 +1063,7 @@ function use(){
   if(!k||it){return}
   const id=+k,cross=B[id].cross;
   let{px,py,pz}=b;if(B[b.id].cross){px=b.x;py=b.y;pz=b.z}
-  if(!inb(px,py,pz)||py>=H-1)return;
+  if(py<1||py>=H-1)return;
   if(cross){if(!solid(get(px,py-1,pz))){toast('دەبێت لەسەر زەوی دابنرێت');return}if(id>=15&&id<=17&&get(px,py-1,pz)!==14)return}
   else{const hit=(x,y,z,r,h)=>px+1>x-r&&px<x+r&&pz+1>z-r&&pz<z+r&&py+1>y&&py<y+h;
     if(hit(P.x,P.y,P.z,.3,1.8)||ents.some(e=>hit(e.x,e.y,e.z,e.k.r*.7,e.k.h)))return}
@@ -8897,9 +8897,12 @@ const ptFree=(x,y,z)=>{const i=get(x,y,z);return!i||i===6||!!(B[i]&&B[i].cross&&
   if(fasting()&&!G.ill&&!(t&&t.ent)){const q=b&&B[b.id],i=IT[k];if(q&&(q.tea||q.use==='cake'||q.drink&&!k)||i&&i.potion&&i.potion!=='heal'||k==='kunda'&&G.kund>0&&!wtSrc()){askBreak();return}}
   if(!k||IT[k]||!B[k]||t&&t.ent||meP||washP||sitP||b&&interactive(b.id)||G.mode==='surv'&&!has(k))return u0();
   const id=+k,cr=B[id].cross;let c=b?{x:b.px,y:b.py,z:b.pz}:null;if(b&&B[b.id].cross&&!SHAPE[b.id])c={x:b.x,y:b.y,z:b.z};
-  if(!c)return;
-  if(!cr&&!B[id].slab&&ptMe(c.x,c.y,c.z)&&ptFree(c.x,c.y,c.z)){toast('خۆت لەو شوێنە وەستاویت',1400);return}
-  if(!cr&&ptEnt(c.x,c.y,c.z)&&ptFree(c.x,c.y,c.z)&&!SHAPE[id]){toast('کەسێک یان ئاژەڵێک لەو شوێنەیە',1800);return}
+  if(!c){/* هیچ بلۆکێک لەبەردەم نییە: نزیکترین شوێنی چۆڵی سەر هێڵی نیشانەکە */
+   const o=eye(),d=lookDir();for(let s=6;s>1.2&&!c;s-=.2){const x=Math.floor(o.x+d.x*s),y=Math.floor(o.y+d.y*s),z=Math.floor(o.z+d.z*s);if(ptFree(x,y,z)&&ptHold(x,y,z)&&!ptMe(x,y,z))c={x,y,z}}
+   if(!c){toast('زەوییەک یان دیوارێک نزیک نیشانەی + بکەرەوە',1500);return}
+   const t0=target;target=()=>({block:{id:3,x:c.x,y:c.y-1,z:c.z,px:c.x,py:c.y,pz:c.z,t:3},t:3});try{return use()}finally{target=t0}}
+  if(!cr&&!B[id].slab&&ptMe(c.x,c.y,c.z)&&ptFree(c.x,c.y,c.z)){const ok=c.y<=P.y+.6&&[0,1,2].every(i=>!solid(get(Math.floor(P.x),c.y+1+i,Math.floor(P.z))));if(!ok){toast('خۆت لەو شوێنە وەستاویت',1400);return}P.y=c.y+1.02;P.vy=0}
+  if(!cr&&ptEnt(c.x,c.y,c.z)&&ptFree(c.x,c.y,c.z)&&!SHAPE[id])for(const e of ents){const r=e.k.r*.7;if(c.x+1>e.x-r&&c.x<e.x+r&&c.z+1>e.z-r&&c.z<e.z+r&&c.y+1>e.y&&c.y<e.y+e.k.h){e.y=c.y+1.05;e.vy=0}}
   return u0()}}
 
 /* ----- خەڵک لە کاتی قسەکردندا: سەر، دەست، لەش و دەم ----- */
@@ -9040,6 +9043,35 @@ function hjY(){return kd(1318+Math.floor((G.day-(G.cal0??G.day-229))/YR))+'ی ک
 {const s0=start;start=function(m,s){s0(m,s);const c0=G.cal0;if(c0===null||c0===undefined)G.cal0=G.day-229;if(G.y360!==null&&G.y360!==undefined)return;if(!s){G.y360=0;return}
  G.y360=Math.floor((G.day-1)/2)%4*90-(G.day-1);if(c0!==null&&c0!==undefined){const c=((G.day-c0)%24+24)%24,o=[229,238,240,241,242,243,244,245,270,271,290,300,310,320,330,337,338,339,340,0,40,90,150,200][c];G.cal0=G.day-o}}}
 
+/* ========== دیزاینەری گوند: ماڵ و شتەکان هەڵبگرە و لە شوێنێکی تر دایانبنێ ========== */
+let dzM=0,dzS=null,dzB=null,dzAt=null;const DZN=new Set([1,2,4,5,6,22]),DZMAX=3000;
+const dzBar=document.createElement('div');dzBar.id='dzBar';$('hud').appendChild(dzBar);
+const dzVil=(x,z)=>typeof inVil==='function'&&inVil(x,z)||protectedCol(x,z)||ZALL.some(q=>q.r&&x>=q.r[0]&&x<=q.r[2]&&z>=q.r[1]&&z<=q.r[3]);
+function dzPick(){const t=target(),b=t&&!t.ent&&t.block;if(!b){toast('نیشانەی + بخەرە سەر دیواری ماڵەکە',2200);return}if(dzVil(b.x,b.z)){toast('ئەمە ماڵی خەڵکی گوندە کۆنەکانە. ماڵەکانی گوندی خۆت و ئەوانەی خۆت دروستت کردوون دەگوازرێنەوە.',4200);return}
+ const gy=Math.floor(P.y+.01)-1,is=(x,y,z)=>{const i=get(x,y,z);return i&&!DZN.has(i)&&!isFs(i)&&y>=gy-1&&!((i===3||i===27)&&y<=gy)},S=new Map(),Q=[[b.x,b.y,b.z]];if(!is(...Q[0])){toast('ئەمە زەوییە. نیشانەی + بخەرە سەر دیواری ماڵەکە',2400);return}
+ S.set(Q[0].join(),[...Q[0],get(...Q[0])]);while(Q.length){const[x,y,z]=Q.pop();for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)for(let d=-1;d<2;d++){const X=x+a,Y=y+c,Z=z+d,k=X+','+Y+','+Z;if(S.has(k)||!is(X,Y,Z))continue;if(S.size>=DZMAX||Math.abs(X-b.x)>32||Math.abs(Z-b.z)>32||dzVil(X,Z)){toast('ئەمە زۆر گەورەیە یان بە شتی ترەوە نووساوە',3000);return}S.set(k,[X,Y,Z,get(X,Y,Z)]);Q.push([X,Y,Z])}}
+ /* شتی ناو ماڵەکە کە نەنووساوە بە دیوارەوە */
+ const L=()=>{const v=[...S.values()];return[0,1,2].map(i=>[Math.min(...v.map(q=>q[i])),Math.max(...v.map(q=>q[i]))])};const B3=L();for(let x=B3[0][0]+1;x<B3[0][1];x++)for(let z=B3[2][0]+1;z<B3[2][1];z++)for(let y=gy+1;y<=B3[1][1];y++){const k=x+','+y+','+z;if(!S.has(k)&&is(x,y,z))S.set(k,[x,y,z,get(x,y,z)])}
+ dzS={c:[...S.values()],k:new Set(S.keys()),gy,b:B3,x:B3[0][0]+B3[0][1]>>1,z:B3[2][0]+B3[2][1]>>1};dzUI();SND.pop();toast('هەڵگیرا. نیشانەی + بخەرە سەر زەوییەکە و «دایبنێ» دابگرە',3200)}
+const dzOk=(o)=>{for(const[x,y,z]of dzS.c){const X=x+o[0],Y=y+o[1],Z=z+o[2],i=get(X,Y,Z);if(Y<2||dzVil(X,Z)||nsIn(X+.5,Y,Z+.5)||isFs(i))return false;if(dzS.k.has(X+','+Y+','+Z))continue;if(Y>dzS.gy+o[1]&&!ptFree(X,Y,Z))return false}return true};
+function dzAim(){const t=target(),b=t&&!t.ent&&t.block;let x,y,z;if(b){x=b.px;z=b.pz;y=b.py-1}else{const o=eye(),d=lookDir();let s=7;for(;s<36;s+=.4){const X=Math.floor(o.x+d.x*s),Y=Math.floor(o.y+d.y*s),Z=Math.floor(o.z+d.z*s);if(solid(get(X,Y,Z))&&!dzS.k.has(X+','+Y+','+Z)){x=X;y=Y;z=Z;break}}if(s>=36)return null}
+ if(dzS.k.has(x+','+y+','+z)||y>dzS.gy+14)y=dzS.gy;return[x-dzS.x,y-dzS.gy,z-dzS.z]}
+function dzKeys(o){/* ناوەڕۆکی سندووق و شتەکانی تر لەگەڵ خۆیان دەگوازرێنەوە */
+ for(const f in G){const m=G[f];if(!m||typeof m!=='object'||Array.isArray(m)||m instanceof Map||f==='inv'||f==='edits')continue;const mv=[];for(const k in m){const q=/^(.*?)(-?\d+),(-?\d+),(-?\d+)$/.exec(k);if(q&&(!q[1]||q[1]===dim+':'||q[1]===dim+',')&&dzS.k.has(q[2]+','+q[3]+','+q[4]))mv.push([k,q[1]+(+q[2]+o[0])+','+(+q[3]+o[1])+','+(+q[4]+o[2]),m[k]])}for(const[k]of mv)delete m[k];mv.n=f;if(mv.length)dzK.push([m,mv])}}
+let dzK=[];
+function dzPut(){const o=dzAim();if(!o||!dzOk(o)){toast('لێرە شوێنی نابێتەوە. شوێنێکی چۆڵتر دیاری بکە',2400);return}if(o[0]||o[1]||o[2]){dzK=[];dzKeys(o);const{c,gy}=dzS;
+  for(const q of[...c].sort((a,b)=>b[1]-a[1]))setBlock(q[0],q[1],q[2],q[1]>gy?0:q[1]===gy?1:2);
+  for(const q of[...c].sort((a,b)=>(B[a[3]].cross?1:0)-(B[b[3]].cross?1:0)||a[1]-b[1]))setBlock(q[0]+o[0],q[1]+o[1],q[2]+o[2],q[3]);for(const[m,l]of dzK)for(const[,k,v]of l)m[k]=v;
+  for(let i=0;i<12&&ptStuck();i++)P.y+=1;mvC=null;for(const q of c)if(q[1]===gy+1){chunkDirty(q[0],q[2]);chunkDirty(q[0]+o[0],q[2]+o[2])}SND.done();save();toast('گوازرایەوە',1600)}dzS=null;dzUI()}
+const ptStuck=()=>solid(get(Math.floor(P.x),Math.floor(P.y+.1),Math.floor(P.z)))||solid(get(Math.floor(P.x),Math.floor(P.y+1.1),Math.floor(P.z)));
+function dzUI(){dzBar.innerHTML='';dzBar.style.display=dzM?'flex':'none';if(!dzM)return;const bt=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});dzBar.appendChild(b)};if(dzS){bt('دایبنێ',dzPut);bt('پاشگەزبوونەوە',()=>{dzS=null;dzUI()})}else bt('هەڵیبگرە',dzPick);bt('تەواو',()=>{dzM=0;dzS=null;dzUI()})}
+function dzOpen(){if(dim){toast('دیزاینەر تەنها لە سەر زەوی کار دەکات',2000);return}if(G.myv&&G.myv.bj){toast('بناکان خەریکی کارن، با تەواو بن',2400);return}dzM=1;dzS=null;dzUI();closePanel();toast('نیشانەی + بخەرە سەر ماڵێک و «هەڵیبگرە» دابگرە',3600)}
+{const p0=pause;pause=function(){p0();const h=$('bHome');if(!h)return;const d=document.createElement('h2');d.textContent='دیزاینەری گوند';const r=document.createElement('div');r.className='diff';const b=document.createElement('button');b.textContent='ماڵ و شتەکان بگوازەوە';b.onclick=dzOpen;r.appendChild(b);const f=$('box').querySelector('h2:nth-of-type(2)')||h;f.before(d,r)}}
+{const o0=openMyv;openMyv=function(b){o0(b);const R=$('rows');if(!R||!mvAct(G.myv))return;const t=document.createElement('div');row(t,'دیزاینەری گوند','ماڵ، کێڵگە، بیر و شتەکان هەڵبگرە و شوێنیان بگۆڕە','بیکەرەوە',dzOpen);R.prepend(t.firstChild)}}
+{const s0=start;start=function(m,s){dzM=0;dzS=null;dzUI();return s0(m,s)}}
+{const m=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({depthTest:false,transparent:true}));m.visible=false;m.frustumCulled=false;m.renderOrder=9;scene.add(m);let T=0;const e0=extTick;extTick=function(dt){e0(dt);if(!dzM||!dzS){m.visible=false;return}if((T-=dt)>0)return;T=.1;const o=dzAim();m.visible=!!o;if(!o)return;const b=dzS.b,y0=dzS.gy+1;m.scale.set(b[0][1]-b[0][0]+1,b[1][1]-y0+1,b[2][1]-b[2][0]+1);m.position.set((b[0][0]+b[0][1]+1)/2+o[0],(y0+b[1][1]+1)/2+o[1],(b[2][0]+b[2][1]+1)/2+o[2]);m.material.color.set(dzOk(o)?0x7dff8a:0xff5040)}}
+document.head.insertAdjacentHTML('beforeend','<style>#dzBar{display:none;position:absolute;top:44px;left:50%;transform:translateX(-50%);gap:8px;z-index:5;pointer-events:auto}#dzBar button{min-height:44px;padding:0 16px;font:inherit;font-size:14px;color:#f6ecd6;background:#3a2716;border:0;box-shadow:0 0 0 2px #1d130b,inset 2px 2px 0 #ffe9c033}#dzBar button:first-child{background:#3f6b2c}</style>');
+
 /* ========== نوێژ: تەنها چوونەکە. هیچ دەنگ، نوێژ، وتار و تەڕاویحێک پیشان نادرێت. کات و جەماعەت چاوەڕێی تۆ دەکەن ========== */
 const nsKey=()=>dim||!G.started?'':prKey(),nsPend=()=>{const k=nsKey();return!!k&&JM.done!==k&&G.prayed!==k},nsMust=()=>G.mode!=='crea'&&nsPend();
 const nsName=i=>i===1&&wday()===6?'هەینی':PRAYERS[i][0];
@@ -9068,7 +9100,7 @@ const NSG=30,nsLock=()=>nsMust()&&JM.t>NSG&&!nsWar();let nsAt=0,nsM=0,nsC=0,nsTx
 const nsSay=s=>{const n=performance.now();if(n-nsM>1800){nsM=n;toast(s,2000)}},nsL='کاتی نوێژە. سەرەتا بچۆ بۆ مزگەوت.',nsH='ئەمە حەرەمی مزگەوتە. لێرە هیچ ناشکێنرێت و دانانرێت.';
 {const b0=breakTick;breakTick=function(dt,tg){if(breaking&&tg&&!tg.ent&&tg.block&&G.mode!=='crea'){const b=tg.block,h=nsIn(b.x+.5,b.y,b.z+.5);if(h||nsLock()){nsSay(h?nsH:nsL);breaking=false;b0(dt,tg);return}}b0(dt,tg)}}
 {const u0=use;use=function(){if(G.mode!=='crea'){const t=target(),b=t&&!t.ent&&t.block,k=G.bar[G.sel],i=b&&interactive(b.id);if(b&&!i&&k&&nsIn(b.px+.5,b.py,b.pz+.5)&&(!IT[k]||!(IT[k].food||IT[k].potion||k==='kunda'))){nsSay(nsH);return}
-  if(nsLock()&&(b?i&&B[b.id].door===undefined||k&&!IT[k]:k&&!IT[k]&&!(t&&t.ent))){nsSay(nsL);return}}return u0()}}
+  if(nsLock()&&b&&i&&B[b.id].door===undefined&&!(k&&!IT[k])){nsSay(nsL);return}}return u0()}}
 {const a0=attack;attack=function(e){if(G.mode!=='crea'&&e&&!e.hostile&&nsIn(e.x,e.y,e.z)){nsSay('ئەمە حەرەمی مزگەوتە. لێرە کەس و ئاژەڵ ئازار نادرێت.');return}return a0(e)}}
 {const u0=useBed;useBed=function(b){if(nsMust()){toast(nsL,2200);return}return u0(b)}}
 SERVICE.imam=(b,e)=>{const i=prNow(),nx=PRAYERS.find(p=>p[1]>G.time)||PRAYERS[0];row(b,nsPend()?'ئێستا کاتی نوێژی '+nsName(i)+'ە':'نوێژی داهاتوو: '+nx[0],nsPend()?'وەرە ناو حەوشەی مزگەوتەکە':'کاتژمێر '+kd(Math.floor(nx[1]*24))+':'+kd(String(Math.floor(nx[1]*24%1*60)).padStart(2,'0')));row(b,'نوێژەکانت',kd(G.prayN||0)+' جار هاتوویت بۆ نوێژ')};
