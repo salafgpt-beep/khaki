@@ -7431,7 +7431,7 @@ const VBL={
  lamps:{n:'شەقامی چراکان',d:'شەش چرا و باخچەیەکی گوڵ',w:7,l:3,lg:4,st:4,f(b){for(let x=0;x<7;x++)for(let z=0;z<3;z++){b(x,0,z,z===1?27:1);if(z!==1&&x%3===0){b(x,1,z,K.rub);b(x,2,z,13)}else if(z!==1)b(x,1,z,x%2?19:30)}}},
  guard:{n:'خانووی پاسەوان',d:'بورجێکی بەردین بە جێخەو و پەیژە',w:5,l:5,lg:8,st:24,f(b){for(let x=0;x<5;x++)for(let z=0;z<5;z++){b(x,-1,z,K.rub);b(x,0,z,K.rub);const e=x===0||z===0||x===4||z===4;for(let y=1;y<7;y++)b(x,y,z,y===4&&!(x===1&&z===1)?K.floor:e?K.rub:0);b(x,7,z,x===1&&z===1?0:K.floor);if(e&&(x+z)%2===0)b(x,8,z,K.rub)}for(const y of[1,2])b(2,y,4,WSET.ju.door,'door');b(3,1,1,bedOf('red'));b(1,1,3,13);b(3,5,3,13);b(2,8,2,13);b(2,5,4,'win','f');for(let y=1;y<8;y++)b(1,y,1,K.ladder)}}};
 /* دۆزینەوەی زەویی چۆڵ: هیچ بلۆکێکی یاریزان لەوێ نەبێت */
-function vbSite(k){const v=G.myv,D=VBL[k];let best=null;for(let r=8;r<MVR-3;r+=1)for(let a=0;a<14+r;a++){const t=a/(14+r)*6.283,cx=v.x+Math.round(Math.cos(t)*r),cz=v.z+Math.round(Math.sin(t)*r),dx=v.x-cx,dz=v.z-cz,ro=Math.abs(dx)>Math.abs(dz)?(dx>0?1:3):(dz>0?0:2),W1=ro%2?D.l:D.w,L1=ro%2?D.w:D.l,x0=cx-(W1>>1),z0=cz-(L1>>1);if(x0-1<=v.x&&x0+W1>=v.x&&z0-1<=v.z&&z0+L1>=v.z)continue;let mn=99,mx=0,sum=0,ok=1;for(let x=x0-1;x<=x0+W1&&ok;x++)for(let z=z0-1;z<=z0+L1&&ok;z++){const y=surfaceY(x,z)-1,id=get(x,y,z);if(!GDK.has(id)||get(x,y+1,z)===6){ok=0;break}mn=Math.min(mn,y);mx=Math.max(mx,y);sum+=y;if(mx-mn>2){ok=0;break}for(let q=y-1;q<y+8;q++){const e=edits[idx(x,q,z)];if(e!==undefined&&e!==0&&e!==K.ash){ok=0;break}}}if(!ok)continue;const s=(mx-mn)*6+r*.5;if(!best||s<best.s)best={s,x:x0,z:z0,y:Math.round(sum/((W1+2)*(L1+2))),r:ro};if(best&&best.s<r*.5)return best}return best}
+function vbSite(k){const v=G.myv,D=VBL[k];let best=null;for(let r=8;r<MVR-3;r+=1)for(let a=0;a<14+r;a++){const t=a/(14+r)*6.283,cx=v.x+Math.round(Math.cos(t)*r),cz=v.z+Math.round(Math.sin(t)*r),dx=v.x-cx,dz=v.z-cz,ro=Math.abs(dx)>Math.abs(dz)?(dx>0?1:3):(dz>0?0:2),W1=ro%2?D.l:D.w,L1=ro%2?D.w:D.l,x0=cx-(W1>>1),z0=cz-(L1>>1);if(x0-1<=v.x&&x0+W1>=v.x&&z0-1<=v.z&&z0+L1>=v.z)continue;let mn=99,mx=0,sum=0,ok=1;for(let x=x0-1;x<=x0+W1&&ok;x++)for(let z=z0-1;z<=z0+L1&&ok;z++){let y=surfaceY(x,z)-1;while(y>2&&(rnHas(x,y,z)||get(x,y,z)===K.ash))y--;const id=get(x,y,z);if(!GDK.has(id)||get(x,y+1,z)===6){ok=0;break}mn=Math.min(mn,y);mx=Math.max(mx,y);sum+=y;if(mx-mn>2){ok=0;break}for(let q=y-1;q<y+8;q++){const e=edits[idx(x,q,z)];if(e!==undefined&&e!==0&&e!==K.ash&&!rnHas(x,q,z)&&!(e===27&&q<=y)){ok=0;break}}}if(!ok)continue;const s=(mx-mn)*6+r*.5;if(!best||s<best.s)best={s,x:x0,z:z0,y:Math.round(sum/((W1+2)*(L1+2))),r:ro};if(best&&best.s<r*.5)return best}return best}
 function vbList(j){const D=VBL[j.k],o=new Map(),W1=j.r%2?D.l:D.w,L1=j.r%2?D.w:D.l;const tr=(x,z)=>j.r===0?[x,z]:j.r===2?[D.w-1-x,D.l-1-z]:j.r===1?[z,D.w-1-x]:[D.l-1-z,x];
   for(let x=0;x<W1;x++)for(let z=0;z<L1;z++)for(let y=1;y<8;y++)o.set([x,y,z].join(),[j.x+x,j.y+y,j.z+z,0]);
   const nf=[[0,1],[1,0],[0,-1],[-1,0]],fw=(f)=>{const base={f:0,r:1,b:2,l:3}[f],q=(base+j.r)%4;return q};
@@ -9044,6 +9044,21 @@ body #hud #bPut{bottom:112px;background:#6d4a28e6}body #hud #bWat{bottom:172px;b
 /* لە کاتی گفتوگۆدا تەنها گفتوگۆ دیارە */
 body:has(#dlg:not(.hide)) #hud>*:not(#hsT){opacity:0!important;pointer-events:none!important}
 </style>`);
+
+/* ----- کەلاوەی گوندەکەی باپیر: لە دەوری بەردی بناغە، تەنها لەسەر زەویی دەستلێنەدراو. بناکان دەتوانن لەسەریان دروست بکەن ----- */
+let rnS=null,rnV=null;
+function rnHas(x,y,z){const v=G.myv;if(!v||!v.rz)return false;if(rnV!==v.rz){rnV=v.rz;rnS=new Set(v.rz)}return rnS.has(idx(x,y,z))}
+function rnMake(v){const Z=[],done=[];v.rn=1;for(let n=0;n<160&&done.length<7;n++){const a=hash(n,v.x,511)*6.283,r=7+hash(n,v.z,512)*15,w=5+(hash(n,v.x,513)*3|0),l=5+(hash(n,v.z,514)*2|0),x0=Math.round(v.x+Math.cos(a)*r-w/2),z0=Math.round(v.z+Math.sin(a)*r-l/2);
+  if(x0-2<=v.x&&x0+w+1>=v.x&&z0-2<=v.z&&z0+l+1>=v.z||done.some(d=>x0<d[0]+d[2]+2&&x0+w+2>d[0]&&z0<d[1]+d[3]+2&&z0+l+2>d[1]))continue;
+  let mn=99,mx=0,ok=1;for(let x=x0-1;x<=x0+w&&ok;x++)for(let z=z0-1;z<=z0+l&&ok;z++){let y=surfaceY(x,z);while(y>2&&get(x,y-1,z)===K.ash)y--;if(!GDK.has(get(x,y-1,z))){ok=0;break}mn=Math.min(mn,y);mx=Math.max(mx,y);if(mx-mn>2)ok=0;for(let q=y-1;q<y+6&&ok;q++){const e=edits[idx(x,q,z)];if(e!==undefined&&e!==0&&e!==K.ash)ok=0}}
+  if(!ok||P.x>x0-1.5&&P.x<x0+w+1.5&&P.z>z0-1.5&&P.z<z0+l+1.5)continue;done.push([x0,z0,w,l]);
+  const gate=1+(hash(n,3,515)*(w-2)|0),low=hash(n,4,516)*4|0;for(let x=0;x<w;x++)for(let z=0;z<l;z++){const X=x0+x,Q=z0+z,y=surfaceY(X,Q),e=x===0||z===0||x===w-1||z===l-1,c=(x===0||x===w-1)&&(z===0||z===l-1),h=hash(X,Q,517);if(get(X,y-1,Q)===K.ash)continue;
+    if(e){const sd=z===0?0:z===l-1?1:x===0?2:3;let t=c?2+(h*2.4|0):sd===low?(h<.45?1:0):1+(hash(X>>1,Q>>1,518)*2.6|0);if(z===l-1&&x===gate)t=0;for(let q=0;q<t;q++){const id=q===t-1&&h>.8?K.ash:[K.rub,K.cobble,K.rub,K.mudw||K.rub][hash(X+q,Q,519)*4|0];setBlock(X,y+q,Q,id);if(id!==K.ash)Z.push(idx(X,y+q,Q))}}
+    else if(h<.4){setBlock(X,y-1,Q,27);setBlock(X,y,Q,K.ash)}else if(h<.75)setBlock(X,y-1,Q,27);else if(h>.955)for(let q=0;q<1+(h*1e3|0)%3;q++){setBlock(X,y+q,Q,7);Z.push(idx(X,y+q,Q))}}}
+  v.rz=Z;if(G.started&&done.length&&near(v.x,v.z,40)){for(const d of done)puff(d[0]+d[2]/2,surfaceY(d[0],d[1])+.5,d[1]+d[3]/2,'#8b8278',5);SND.mat('stone',.3);setTimeout(()=>toast('کەلاوەی گوندەکەی باپیرت لێرەیە',3200),600)}return done.length}
+const rnOk=()=>{const v=G.myv;return v&&!v.rn&&!dim&&G.sty&&!G.sty.end&&styQ()&&G.sty.i<=2&&!v.p.length};
+{const f0=mvFound;mvFound=function(b,n){f0(b,n);if(rnOk())rnMake(G.myv)}}
+{const e0=extTick;let t=0;extTick=function(dt){e0(dt);if(G.started&&(t-=dt)<0){t=2;if(!dgQ&&rnOk()&&mvIn(P.x,P.z,40))rnMake(G.myv)}}}
 
 /* ========== یاریی هاوبەش: چەند یاریزانێک لە یەک جیهاندا (تەنها لە وەشانی ئۆنڵاین) ========== */
 const ON=window.KHON?{room:null,st:'wait',code:'',peers:new Map(),ops:[],seq:0,ack:new Map(),me:'',ts:0,snd:0,up:0}:null;
