@@ -8968,8 +8968,19 @@ const rnOk=()=>{const v=G.myv;return v&&!v.rn&&!dim&&G.sty&&!G.sty.end&&styQ()&&
 {const f0=mvFound;mvFound=function(b,n){f0(b,n);if(rnOk())rnMake(G.myv)}}
 {const e0=extTick;let t=0;extTick=function(dt){e0(dt);if(G.started&&(t-=dt)<0){t=2;if(!dgQ&&rnOk()&&mvIn(P.x,P.z,40))rnMake(G.myv)}}}
 
+/* ========== هەڵبژاردنی خۆت: شوێنی دانان، و شێوازی ڕۆیشتن ========== */
+const OPT={tp:0,pad:0};try{Object.assign(OPT,JSON.parse(localStorage.getItem('khak-opt')||'{}'))}catch(e){}
+{const s=$('stick');s.insertAdjacentHTML('beforeend','<i class="pd" style="left:31%;top:-8%"><svg viewBox="0 0 10 10"><path d="M5 2l3 5H2z"/></svg></i><i class="pd" style="left:31%;top:70%"><svg viewBox="0 0 10 10"><path d="M5 8l3-5H2z"/></svg></i><i class="pd" style="left:-8%;top:31%"><svg viewBox="0 0 10 10"><path d="M2 5l5-3v6z"/></svg></i><i class="pd" style="left:70%;top:31%"><svg viewBox="0 0 10 10"><path d="M8 5L3 2v6z"/></svg></i>');
+ const P4=[...s.querySelectorAll('.pd')],lit=()=>{const x=stickV.x,y=stickV.y;[y<-.3,y>.3,x<-.3,x>.3].forEach((v,i)=>P4[i].classList.toggle('on',OPT.pad&&v))};
+ const m0=stickMove;stickMove=function(e){m0(e);if(!OPT.pad)return;const l=Math.hypot(stickV.x,stickV.y);if(l<.25)stickV.x=stickV.y=0;else{const a=Math.round(Math.atan2(stickV.y,stickV.x)/(Math.PI/4))*Math.PI/4;stickV.x=Math.cos(a);stickV.y=Math.sin(a)}lit()};
+ for(const t of['pointerup','pointercancel'])s.addEventListener(t,()=>P4.forEach(p=>p.classList.remove('on')))}
+const optSet=()=>{document.body.classList.toggle('pad',!!OPT.pad);try{localStorage.setItem('khak-opt',JSON.stringify(OPT))}catch(e){}};optSet();
+{const p0=pause;pause=function(){p0();const h=$('box').querySelector('h2:nth-of-type(1)')&&$('bHome');if(!h||pc)return;const d=document.createElement('div');h.before(d);const dr=()=>{d.innerHTML='';for(const[t,k,l]of[['بلۆک لەکوێ دابنرێت؟','tp',['لە شوێنی نیشانەی +','لە شوێنی پەنجە']],['ڕۆیشتن','pad',['بازنە','دوگمەی ئاڕاستە']]]){const q=document.createElement('h2');q.textContent=t;const r=document.createElement('div');r.className='diff';l.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;if((OPT[k]?1:0)===i)b.className='on';b.onclick=()=>{OPT[k]=i;optSet();dr()};r.appendChild(b)});d.append(q,r)}};dr();
+ const f=$('box').querySelector('.diff');if(f)f.previousElementSibling?f.previousElementSibling.before(d):f.before(d)}}
+document.head.insertAdjacentHTML('beforeend','<style>.pd{display:none}body.pad #hud #stick{background:none!important;box-shadow:none!important;border:0!important;clip-path:none!important}body.pad #hud #knob{display:none!important}body.pad #hud #stick::before,body.pad #hud #stick::after{display:none!important}body.pad .pd{display:flex;position:absolute;width:38%;height:38%;align-items:center;justify-content:center;background:#2b1d10c0;box-shadow:0 0 0 2px #1d130b,inset 2px 2px 0 #ffe9c033;pointer-events:none}.pd svg{width:60%;fill:#f6ecd6}.pd.on{background:#8a6234}</style>');
+
 /* ========== دەستلێدانی شاشە: لەو شوێنەی پەنجەت لێیەتی دادەنرێت و دەشکێنرێت ========== */
-const fgAim=()=>{const i=IT[G.bar[G.sel]];return!!(i&&i.kind==='bow')},fgOn=()=>TOUCH&&!pc&&!fgAim()&&G.view<2&&!phO;
+const fgAim=()=>{const i=IT[G.bar[G.sel]];return!!(i&&i.kind==='bow')},fgOn=()=>OPT.tp&&TOUCH&&!pc&&!fgAim()&&G.view<2&&!phO;
 function fgRay(px,py){const t=Math.tan(camera.fov*Math.PI/360),d=new THREE.Vector3((px/VW()*2-1)*t*camera.aspect,(1-py/VH()*2)*t,-1).normalize().applyQuaternion(camera.quaternion),o=camera.position.clone();
  if(G.view===1){const e=eye();let s=Math.max(0,(e.x-o.x)*d.x+(e.y-o.y)*d.y+(e.z-o.z)*d.z);while(s>0&&solid(get(Math.floor(o.x+d.x*s),Math.floor(o.y+d.y*s),Math.floor(o.z+d.z*s))))s-=.15;o.addScaledVector(d,Math.max(0,s))}return{o,d}}
 const fgDo=(r,f)=>{const a=fgD,b=fgO;fgD=r.d;fgO=r.o;try{return f()}finally{fgD=a;fgO=b}};let fgE=null;
